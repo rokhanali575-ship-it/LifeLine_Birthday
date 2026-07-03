@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday My Love</title>
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --secondary-color: #ff758f;
+            --bg-dark: #0a0908;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Mobile Frame for Cinematic Feel */
+        .phone-container {
+            width: 375px;
+            height: 812px;
+            background: #111;
+            border: 8px solid #222;
+            border-radius: 40px;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(255, 77, 109, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.8s ease-in-out;
+            padding: 30px;
+            text-align: center;
+        }
+
+        /* 1. Lock Screen */
+        #lock-screen {
+            background: linear-gradient(135deg, #1c0a10 0%, #0a0908 100%);
+            z-index: 10;
+        }
+
+        .lock-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .passcode-container {
+            margin-top: 30px;
+        }
+
+        .passcode-inputs {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .dot {
+            width: 15px;
+            height: 15px;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .dot.active {
+            background: var(--primary-color);
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .key {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .key:active {
+            background: rgba(255, 77, 109, 0.4);
+        }
+
+        /* 2. Countdown Screen */
+        #countdown-screen {
+            background: #0a0908;
+            z-index: 5;
+            transform: translateY(100%);
+        }
+
+        .timer-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .time-unit {
+            background: rgba(255, 77, 109, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            min-width: 60px;
+            border: 1px solid rgba(255, 77, 109, 0.2);
+        }
+
+        .time-unit span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* 3. Main Birthday Screen */
+        #main-screen {
+            background: linear-gradient(to bottom, #0a0908, #200f14);
+            z-index: 1;
+            transform: translateY(100%);
+            opacity: 0;
+        }
+
+        .typing-container {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            min-height: 150px;
+            margin-top: 20px;
+            color: #f0e6e8;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        /* Rain & Particle Effects */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .hidden {
+            transform: translateY(-100%) !important;
+            opacity: 0;
+        }
+
+        .show {
+            transform: translateY(0) !important;
+            opacity: 1 !important;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <!-- Canvas for Rose Rain and Hearts -->
+        <canvas id="effectCanvas"></canvas>
+
+        <!-- LOCK SCREEN -->
+        <div id="lock-screen" class="screen">
+            <div class="lock-icon">❤️</div>
+            <h3>Enter Passcode</h3>
+            <p style="color: #666; font-size: 0.8rem; margin-top: 5px;">Hint: Her Birthday Date (0907)</p>
+            
+            <div class="passcode-container">
+                <div class="passcode-inputs">
+                    <div class="dot" id="dot1"></div>
+                    <div class="dot" id="dot2"></div>
+                    <div class="dot" id="dot3"></div>
+                    <div class="dot" id="dot4"></div>
+                </div>
+                <div class="keypad">
+                    <div class="key" onclick="pressKey('1')">1</div>
+                    <div class="key" onclick="pressKey('2')">2</div>
+                    <div class="key" onclick="pressKey('3')">3</div>
+                    <div class="key" onclick="pressKey('4')">4</div>
+                    <div class="key" onclick="pressKey('5')">5</div>
+                    <div class="key" onclick="pressKey('6')">6</div>
+                    <div class="key" onclick="pressKey('7')">7</div>
+                    <div class="key" onclick="pressKey('8')">8</div>
+                    <div class="key" onclick="pressKey('9')">9</div>
+                    <div class="key" style="visibility: hidden;"></div>
+                    <div class="key" onclick="pressKey('0')">0</div>
+                    <div class="key" onclick="clearCode()" style="font-size: 0.9rem; color: var(--primary-color);">Clear</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COUNTDOWN SCREEN -->
+        <div id="countdown-screen" class="screen">
+            <h2>Waiting for the Special Day...</h2>
+            <p>Aapki smile ka intezar hai ❤️</p>
+            <div class="timer-box">
+                <div class="time-unit"><span id="days">00</span>Days</div>
+                <div class="time-unit"><span id="hours">00</span>Hrs</div>
+                <div class="time-unit"><span id="mins">00</span>Min</div>
+                <div class="time-unit"><span id="secs">00</span>Sec</div>
+            </div>
+        </div>
+
+        <!-- MAIN BIRTHDAY SCREEN -->
+        <div id="main-screen" class="screen">
+            <h1 style="font-size: 2.2rem; color: var(--primary-color); text-shadow: 0 0 10px rgba(255,77,93,0.3);">Happy Birthday! 🌹</h1>
+            <div class="typing-container" id="typing-text"></div>
+        </div>
+    </div>
+
+    <script>
+        // Passcode Logic
+        const correctPin = "0907"; // 9 July (09/07)
+        let currentPin = "";
+
+        function pressKey(num) {
+            if (currentPin.length < 4) {
+                currentPin += num;
+                document.getElementById(`dot${currentPin.length}`).classList.add('active');
+                
+                if (currentPin.length === 4) {
+                    setTimeout(checkPin, 300);
+                }
+            }
+        }
+
+        function clearCode() {
+            currentPin = "";
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`dot${i}`).classList.remove('active');
+            }
+        }
+
+        function checkPin() {
+            if (currentPin === correctPin) {
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('countdown-screen').classList.add('show');
+                startCountdown();
+            } else {
+                alert("Wrong Passcode! Hint: Her birthday date (DDMM)");
+                clearCode();
+            }
+        }
+
+        // Countdown Logic
+        const targetDate = new Date("July 9, 2026 00:00:00").getTime();
+
+        function startCountdown() {
+            const timerInterval = setInterval(() => {
+                const now = new Date().getTime();
+                const difference = targetDate - now;
+
+                // Agar birthday ka time aa gaya ya guzar gaya
+                if (difference <= 0) {
+                    clearInterval(timerInterval);
+                    showBirthdayScreen();
+                    return;
+                }
+
+                const d = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const h = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((difference % (1000 * 60)) / 1000);
+
+                document.getElementById("days").innerText = d < 10 ? "0" + d : d;
+                document.getElementById("hours").innerText = h < 10 ? "0" + h : h;
+                document.getElementById("mins").innerText = m < 10 ? "0" + m : m;
+                document.getElementById("secs").innerText = s < 10 ? "0" + s : s;
+            }, 1000);
+        }
+
+        // Main Birthday Screen Transition
+        function showBirthdayScreen() {
+            document.getElementById('countdown-screen').classList.remove('show');
+            document.getElementById('countdown-screen').classList.add('hidden');
+            document.getElementById('main-screen').classList.add('show');
+            
+            startEffects();
+            startTyping();
+        }
+
+        // Romantic Typing Message (Option 2 Added Here)
+        const message = "Happy Birthday to the one who owns my heart! 💖\n\nHayat, aap mere liye kitni special ho, yeh ma lafzon me bayan nahi ker sakta. Meri dua hai ke aapka yeh saal aur aane wali poori zindagi khushiyon se bhari ho. Hamesha hasti muskurati raho, meri jaan! 🥰🎂";
+        let index = 0;
+
+        function startTyping() {
+            const element = document.getElementById("typing-text");
+            function type() {
+                if (index < message.length) {
+                    if (message.charAt(index) === '\n') {
+                        element.innerHTML += '<br>';
+                    } else {
+                        element.innerHTML += message.charAt(index);
+                    }
+                    index++;
+                    setTimeout(type, 70); // Typing speed
+                }
+            }
+            type();
+        }
+
+        // Canvas Effects: Rose Rain & Heart Particles
+        const canvas = document.getElementById("effectCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        resizeCanvas();
+
+        const items = [];
+
+        class Particle {
+            constructor(type) {
+                this.type = type; // 'rose' or 'heart'
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.size = Math.random() * 12 + 8;
+                this.speedY = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.angle = Math.random() * 360;
+                this.spin = Math.random() * 2 - 1;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.angle += this.spin;
+
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.angle * Math.PI) / 180);
+                ctx.font = `${this.size}px Arial`;
+                ctx.fillText(this.type === 'rose' ? '🌹' : '❤️', 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function startEffects() {
+            for (let i = 0; i < 25; i++) {
+                items.push(new Particle('rose'));
+                items.push(new Particle('heart'));
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                items.forEach(item => {
+                    item.update();
+                    item.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
